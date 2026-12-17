@@ -1,1 +1,73 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>shyc</title><style>*{margin:0}html,body{height:100%;overflow:hidden;background:#201812}video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}</style></head><body><video src="loop.mp4" autoplay muted loop playsinline></video></body></html>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>shyc</title><style>
+*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:#201812;font-family:-apple-system,"PingFang SC",sans-serif}
+video.bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:fixed;left:0;right:0;bottom:0;height:42%;background:linear-gradient(to top,rgba(24,16,8,.55),transparent);pointer-events:none}
+.glass{background:rgba(255,251,242,.16);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,251,242,.35);box-shadow:0 8px 28px rgba(30,20,5,.25);color:#fff8ec}
+.clock{position:fixed;left:18px;bottom:calc(128px + env(safe-area-inset-bottom));border-radius:18px;padding:12px 16px}
+.clock .t{font-size:30px;font-weight:600;letter-spacing:.04em;line-height:1;font-variant-numeric:tabular-nums}
+.clock .d{font-size:12px;opacity:.85;margin-top:5px;letter-spacing:.12em}
+.quote{position:fixed;left:18px;right:92px;bottom:calc(28px + env(safe-area-inset-bottom));border-radius:16px;padding:13px 16px;font-size:14.5px;line-height:1.55;cursor:pointer;transition:transform .15s cubic-bezier(.23,1,.32,1);user-select:none}
+.quote:active{transform:scale(.98)}
+.quote span{display:block;transition:opacity .25s ease,transform .25s ease}
+.quote.swap span{opacity:0;transform:translateY(6px)}
+.music{position:fixed;right:18px;bottom:calc(28px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:transform .15s cubic-bezier(.23,1,.32,1);user-select:none;-webkit-user-select:none;touch-action:none}
+.music:active{transform:scale(.94)}
+.music svg{width:24px;height:24px;fill:#fff8ec;pointer-events:none}
+.music .bars{display:none;gap:3px;align-items:flex-end;height:20px;pointer-events:none}
+.music .bars i{width:3px;background:#fff8ec;border-radius:2px;animation:eq .9s ease-in-out infinite}
+.music .bars i:nth-child(2){animation-delay:.25s}.music .bars i:nth-child(3){animation-delay:.5s}
+@keyframes eq{0%,100%{height:7px}50%{height:19px}}
+.music.on svg{display:none}.music.on .bars{display:flex}
+.menu{position:fixed;right:18px;bottom:calc(96px + env(safe-area-inset-bottom));width:168px;border-radius:18px;padding:8px;opacity:0;transform:translateY(12px) scale(.96);transform-origin:bottom right;pointer-events:none;transition:opacity .28s cubic-bezier(.23,1,.32,1),transform .28s cubic-bezier(.23,1,.32,1)}
+.menu.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.menu h4{font-size:11px;letter-spacing:.24em;opacity:.75;padding:6px 10px 8px;font-weight:500}
+.menu button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 10px;border:none;border-radius:12px;background:transparent;color:#fff8ec;font-size:14px;cursor:pointer;text-align:left;transition:background .15s,transform .15s cubic-bezier(.23,1,.32,1)}
+.menu button:active{transform:scale(.97)}
+.menu button.sel{background:rgba(255,251,242,.22)}
+.menu button em{font-style:normal;font-size:11px;opacity:.7}
+</style></head><body>
+<video class="bg" src="loop.mp4" autoplay muted loop playsinline></video>
+<div class="shade"></div>
+<div class="glass clock"><div class="t" id="t">--:--</div><div class="d" id="d"></div></div>
+<div class="glass quote" id="q"><span id="qs">纯爱无敌！纯爱万岁！</span></div>
+<div class="glass menu" id="menu"><h4>更换音乐</h4></div>
+<div class="glass music" id="m" title="点按开关 · 长按换歌">
+<svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+<div class="bars"><i></i><i></i><i></i></div>
+</div>
+<script>
+const tick=()=>{const n=new Date(),w='日一二三四五六'[n.getDay()];
+document.getElementById('t').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+document.getElementById('d').textContent=(n.getMonth()+1)+'月'+n.getDate()+'日 · 星期'+w};
+tick();setInterval(tick,1000);
+const quotes=['纯爱无敌！纯爱万岁！','一生一世一双人。','结局好，就是好。','不贪婪，不跟风，不投机。','她抬眼看你的那一刻，风都停了。','慢慢来，日子还长。','喜欢一个人，就好好喜欢到底。','今天也要好好吃饭。'];
+let qi=0;const q=document.getElementById('q'),qs=document.getElementById('qs');
+q.onclick=()=>{q.classList.add('swap');setTimeout(()=>{qi=(qi+1)%quotes.length;qs.textContent=quotes[qi];q.classList.remove('swap')},250)};
+// 他的两首歌，长按音乐键向上弹菜单更换
+const songs=[
+{name:'潮汐',desc:'',file:'chaoxi.mp3'},
+{name:'The way I Still Love You',desc:'',file:'the-way.mp3'},
+{name:'女孩',desc:'',file:'girl.mp3'}];
+let on=false,si=0;
+const m=document.getElementById('m'),menu=document.getElementById('menu');
+const audio=new Audio();audio.loop=true;audio.preload='auto';
+songs.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=s.name;
+if(i===0)b.classList.add('sel');
+b.onclick=e=>{e.stopPropagation();si=i;
+menu.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+menu.classList.remove('show');
+audio.src=songs[si].file;on=true;m.classList.add('on');audio.play()};
+menu.appendChild(b)});
+function toggle(){on=!on;m.classList.toggle('on',on);
+if(on){if(!audio.src)audio.src=songs[si].file;audio.play()}else{audio.pause()}}
+// 点按开关，长按 450ms 弹菜单
+let pressT,longFired=false;
+m.addEventListener('pointerdown',e=>{longFired=false;
+pressT=setTimeout(()=>{longFired=true;menu.classList.toggle('show');
+if(navigator.vibrate)navigator.vibrate(12)},450)});
+const cancel=()=>clearTimeout(pressT);
+m.addEventListener('pointerup',()=>{cancel();if(!longFired){menu.classList.remove('show');toggle()}});
+m.addEventListener('pointerleave',cancel);m.addEventListener('pointercancel',cancel);
+m.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&e.target!==m)menu.classList.remove('show')});
+</script></body></html>
