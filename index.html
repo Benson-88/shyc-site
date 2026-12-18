@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>shyc · 音乐 UI 预览</title><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>shyc</title><style>
 *{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:linear-gradient(160deg,#3a2a1c,#201812 60%);font-family:-apple-system,"PingFang SC",sans-serif}
 video.bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
 .shade{position:fixed;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,rgba(24,16,8,.58),transparent);pointer-events:none}
@@ -6,10 +6,10 @@ video.bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
 .clock{position:fixed;left:18px;bottom:calc(128px + env(safe-area-inset-bottom));border-radius:18px;padding:12px 16px}
 .clock .t{font-size:30px;font-weight:600;letter-spacing:.04em;line-height:1;font-variant-numeric:tabular-nums}
 .clock .d{font-size:12px;opacity:.85;margin-top:5px;letter-spacing:.12em}
-.quote{position:fixed;left:18px;right:92px;bottom:calc(28px + env(safe-area-inset-bottom));border-radius:16px;padding:13px 16px;font-size:14.5px;line-height:1.55;cursor:pointer;transition:transform .15s cubic-bezier(.23,1,.32,1),right .35s cubic-bezier(.23,1,.32,1);user-select:none}
+.quote{position:fixed;left:18px;right:92px;bottom:calc(28px + env(safe-area-inset-bottom));border-radius:16px;padding:13px 16px;font-size:clamp(13px,3.8vw,14.5px);line-height:1.55;cursor:pointer;transition:transform .15s cubic-bezier(.23,1,.32,1),right .35s cubic-bezier(.23,1,.32,1);user-select:none}
 body.playing .quote{right:calc(18px + var(--pill,56px) + 10px)}
 .quote:active{transform:scale(.98)}
-.quote span{display:block;transition:opacity .25s ease,transform .25s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quote span{display:block;transition:opacity .25s ease,transform .25s ease;white-space:normal;overflow:visible;word-break:break-all}
 .quote.swap span{opacity:0;transform:translateY(6px)}
 /* 音乐键：播放时展开成胶囊，显示歌名 */
 .music{position:fixed;right:18px;bottom:calc(28px + env(safe-area-inset-bottom));height:56px;min-width:56px;border-radius:28px;display:flex;align-items:center;gap:0;padding:0 16px;cursor:pointer;transition:transform .15s cubic-bezier(.23,1,.32,1);user-select:none;-webkit-user-select:none;touch-action:none}
@@ -49,7 +49,7 @@ body.playing .quote{right:calc(18px + var(--pill,56px) + 10px)}
 .ctrl button:active{transform:scale(.94);background:rgba(255,251,242,.18)}
 .ctrl .main{width:46px;height:46px;border-radius:50%;background:rgba(255,251,242,.22);display:grid;place-items:center;font-size:17px;padding:0}
 .ctrl .mode{font-size:12px;opacity:.9;min-width:64px;text-align:right}
-.ctrl .sp{min-width:64px}
+.ctrl .side{width:40px;height:40px;border-radius:50%;background:rgba(255,251,242,.14);border:1px solid rgba(255,251,242,.25);display:grid;place-items:center;padding:0;flex:none}.ctrl .side svg{width:19px;height:19px}.ctrl svg{width:22px;height:22px;fill:#fff8ec;display:block}.ctrl .main svg{width:24px;height:24px}
 </style></head><body>
 <video class="bg" src="loop.mp4" autoplay muted loop playsinline></video>
 <div class="shade"></div>
@@ -62,9 +62,9 @@ body.playing .quote{right:calc(18px + var(--pill,56px) + 10px)}
 <div class="prog"><div class="bar" id="bar"><div class="track"><div class="fill" id="fill"></div></div></div>
 <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div></div>
 <div class="ctrl">
-<button class="sp" id="prev" aria-label="上一首">⏮</button>
-<button class="main" id="playBtn" aria-label="播放或暂停">▶</button>
-<button id="next" aria-label="下一首">⏭</button>
+<button class="side" id="prev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M11 6l-6 6 6 6V6zm7 0l-6 6 6 6V6z"/></svg></button>
+<button class="main" id="playBtn" aria-label="播放或暂停"></button>
+<button class="side" id="next" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M13 6l6 6-6 6V6zM6 6l6 6-6 6V6z"/></svg></button>
 <button class="mode" id="mode">单曲循环</button>
 </div></div>
 <div class="glass music" id="m" title="点按开关 · 长按换歌">
@@ -94,7 +94,7 @@ b.innerHTML='<span class="no">'+String(i+1).padStart(2,'0')+'</span><span class=
 b.onclick=e=>{e.stopPropagation();playSong(i)};
 list.appendChild(b);return b});
 function sync(){m.classList.toggle('on',on);document.body.classList.toggle('playing',on);
-nowEl.textContent=songs[si].name;playBtn.textContent=on?'⏸':'▶';
+nowEl.textContent=songs[si].name;playBtn.innerHTML=on?'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 rows.forEach((r,i)=>{r.classList.toggle('sel',i===si);r.classList.toggle('playing',on)});
 requestAnimationFrame(()=>document.body.style.setProperty('--pill',m.offsetWidth+'px'))}
 function playSong(i){si=(i+songs.length)%songs.length;audio.src=songs[si].file;on=true;audio.play();sync()}
