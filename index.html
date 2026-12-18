@@ -1,66 +1,117 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>shyc</title><style>
-*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:#201812;font-family:-apple-system,"PingFang SC",sans-serif}
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>shyc · 音乐 UI 预览</title><style>
+*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:linear-gradient(160deg,#3a2a1c,#201812 60%);font-family:-apple-system,"PingFang SC",sans-serif}
 video.bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
-.shade{position:fixed;left:0;right:0;bottom:0;height:42%;background:linear-gradient(to top,rgba(24,16,8,.55),transparent);pointer-events:none}
+.shade{position:fixed;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,rgba(24,16,8,.58),transparent);pointer-events:none}
 .glass{background:rgba(255,251,242,.16);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,251,242,.35);box-shadow:0 8px 28px rgba(30,20,5,.25);color:#fff8ec}
 .clock{position:fixed;left:18px;bottom:calc(128px + env(safe-area-inset-bottom));border-radius:18px;padding:12px 16px}
 .clock .t{font-size:30px;font-weight:600;letter-spacing:.04em;line-height:1;font-variant-numeric:tabular-nums}
 .clock .d{font-size:12px;opacity:.85;margin-top:5px;letter-spacing:.12em}
-.quote{position:fixed;left:18px;right:92px;bottom:calc(28px + env(safe-area-inset-bottom));border-radius:16px;padding:13px 16px;font-size:14.5px;line-height:1.55;cursor:pointer;transition:transform .15s cubic-bezier(.23,1,.32,1);user-select:none}
+.quote{position:fixed;left:18px;right:92px;bottom:calc(28px + env(safe-area-inset-bottom));border-radius:16px;padding:13px 16px;font-size:14.5px;line-height:1.55;cursor:pointer;transition:transform .15s cubic-bezier(.23,1,.32,1),right .35s cubic-bezier(.23,1,.32,1);user-select:none}
+body.playing .quote{right:calc(18px + var(--pill,56px) + 10px)}
 .quote:active{transform:scale(.98)}
-.quote span{display:block;transition:opacity .25s ease,transform .25s ease}
+.quote span{display:block;transition:opacity .25s ease,transform .25s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .quote.swap span{opacity:0;transform:translateY(6px)}
-.music{position:fixed;right:18px;bottom:calc(28px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:transform .15s cubic-bezier(.23,1,.32,1);user-select:none;-webkit-user-select:none;touch-action:none}
-.music:active{transform:scale(.94)}
-.music svg{width:24px;height:24px;fill:#fff8ec;pointer-events:none}
-.music .bars{display:none;gap:3px;align-items:flex-end;height:20px;pointer-events:none}
+/* 音乐键：播放时展开成胶囊，显示歌名 */
+.music{position:fixed;right:18px;bottom:calc(28px + env(safe-area-inset-bottom));height:56px;min-width:56px;border-radius:28px;display:flex;align-items:center;gap:0;padding:0 16px;cursor:pointer;transition:transform .15s cubic-bezier(.23,1,.32,1);user-select:none;-webkit-user-select:none;touch-action:none}
+.music:active{transform:scale(.95)}
+.music svg{width:24px;height:24px;fill:#fff8ec;pointer-events:none;flex:none}
+.music .bars{display:none;gap:3px;align-items:flex-end;height:20px;pointer-events:none;flex:none}
 .music .bars i{width:3px;background:#fff8ec;border-radius:2px;animation:eq .9s ease-in-out infinite}
 .music .bars i:nth-child(2){animation-delay:.25s}.music .bars i:nth-child(3){animation-delay:.5s}
 @keyframes eq{0%,100%{height:7px}50%{height:19px}}
+.music .now{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13.5px;transition:max-width .35s cubic-bezier(.23,1,.32,1),opacity .25s ease,margin .35s ease;pointer-events:none}
 .music.on svg{display:none}.music.on .bars{display:flex}
-.menu{position:fixed;right:18px;bottom:calc(96px + env(safe-area-inset-bottom));width:168px;border-radius:18px;padding:8px;opacity:0;transform:translateY(12px) scale(.96);transform-origin:bottom right;pointer-events:none;transition:opacity .28s cubic-bezier(.23,1,.32,1),transform .28s cubic-bezier(.23,1,.32,1)}
+.music.on .now{max-width:132px;opacity:1;margin-left:10px}
+.hint{position:fixed;right:18px;bottom:calc(94px + env(safe-area-inset-bottom));padding:7px 12px;border-radius:999px;font-size:12px;letter-spacing:.04em;opacity:0;transform:translateY(6px);transition:opacity .4s ease,transform .4s ease;pointer-events:none}
+.hint.show{opacity:.95;transform:translateY(0)}
+/* 换歌菜单：加宽、带进度和切歌 */
+.menu{position:fixed;right:18px;bottom:calc(96px + env(safe-area-inset-bottom));width:min(288px,calc(100vw - 36px));border-radius:20px;padding:10px;opacity:0;transform:translateY(12px) scale(.96);transform-origin:bottom right;pointer-events:none;transition:opacity .28s cubic-bezier(.23,1,.32,1),transform .28s cubic-bezier(.23,1,.32,1)}
 .menu.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
-.menu h4{font-size:11px;letter-spacing:.24em;opacity:.75;padding:6px 10px 8px;font-weight:500}
-.menu button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 10px;border:none;border-radius:12px;background:transparent;color:#fff8ec;font-size:14px;cursor:pointer;text-align:left;transition:background .15s,transform .15s cubic-bezier(.23,1,.32,1)}
-.menu button:active{transform:scale(.97)}
-.menu button.sel{background:rgba(255,251,242,.22)}
-.menu button em{font-style:normal;font-size:11px;opacity:.7}
+.menu h4{font-size:11px;letter-spacing:.24em;opacity:.75;padding:6px 10px 8px;font-weight:500;display:flex;justify-content:space-between}
+.menu h4 em{font-style:normal;letter-spacing:.04em}
+.menu .row{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border:none;border-radius:13px;background:transparent;color:#fff8ec;font-size:14px;cursor:pointer;text-align:left;transition:background .15s,transform .15s cubic-bezier(.23,1,.32,1)}
+.menu .row:active{transform:scale(.98)}
+.menu .row.sel{background:rgba(255,251,242,.22)}
+.menu .row .no{font-size:11px;opacity:.6;width:16px;flex:none;font-variant-numeric:tabular-nums}
+.menu .row .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu .row .nm small{display:block;font-size:11px;opacity:.65;margin-top:2px}
+.menu .row .eq{display:none;gap:2px;align-items:flex-end;height:14px;flex:none}
+.menu .row .eq i{width:2.5px;background:#fff8ec;border-radius:2px;animation:eq .9s ease-in-out infinite}
+.menu .row .eq i:nth-child(2){animation-delay:.25s}.menu .row .eq i:nth-child(3){animation-delay:.5s}
+.menu .row.sel.playing .eq{display:flex}
+.prog{margin:10px 10px 2px}
+.bar{height:18px;display:flex;align-items:center;cursor:pointer}
+.bar .track{height:4px;flex:1;border-radius:2px;background:rgba(255,251,242,.28);overflow:hidden}
+.bar .fill{height:100%;width:0%;background:#fff8ec;border-radius:2px}
+.times{display:flex;justify-content:space-between;font-size:11px;opacity:.75;font-variant-numeric:tabular-nums}
+.ctrl{display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding:2px 4px 4px}
+.ctrl button{border:none;background:transparent;color:#fff8ec;cursor:pointer;padding:8px 10px;border-radius:12px;font-size:13px;transition:background .15s,transform .15s cubic-bezier(.23,1,.32,1)}
+.ctrl button:active{transform:scale(.94);background:rgba(255,251,242,.18)}
+.ctrl .main{width:46px;height:46px;border-radius:50%;background:rgba(255,251,242,.22);display:grid;place-items:center;font-size:17px;padding:0}
+.ctrl .mode{font-size:12px;opacity:.9;min-width:64px;text-align:right}
+.ctrl .sp{min-width:64px}
 </style></head><body>
 <video class="bg" src="loop.mp4" autoplay muted loop playsinline></video>
 <div class="shade"></div>
 <div class="glass clock"><div class="t" id="t">--:--</div><div class="d" id="d"></div></div>
-<div class="glass quote" id="q"><span id="qs">纯爱无敌！纯爱万岁！</span></div>
-<div class="glass menu" id="menu"><h4>更换音乐</h4></div>
+<div class="glass quote" id="q"><span id="qs">和你在一起，平凡日子也闪闪发光。</span></div>
+<div class="glass hint" id="hint">点按播放 · 长按换歌</div>
+<div class="glass menu" id="menu">
+<h4>更换音乐 <em id="count"></em></h4>
+<div id="list"></div>
+<div class="prog"><div class="bar" id="bar"><div class="track"><div class="fill" id="fill"></div></div></div>
+<div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div></div>
+<div class="ctrl">
+<button class="sp" id="prev" aria-label="上一首">⏮</button>
+<button class="main" id="playBtn" aria-label="播放或暂停">▶</button>
+<button id="next" aria-label="下一首">⏭</button>
+<button class="mode" id="mode">单曲循环</button>
+</div></div>
 <div class="glass music" id="m" title="点按开关 · 长按换歌">
 <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
 <div class="bars"><i></i><i></i><i></i></div>
+<span class="now" id="now"></span>
 </div>
 <script>
 const tick=()=>{const n=new Date(),w='日一二三四五六'[n.getDay()];
 document.getElementById('t').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
 document.getElementById('d').textContent=(n.getMonth()+1)+'月'+n.getDate()+'日 · 星期'+w};
 tick();setInterval(tick,1000);
-const quotes=['纯爱无敌！纯爱万岁！','一生一世一双人。','结局好，就是好。','不贪婪，不跟风，不投机。','她抬眼看你的那一刻，风都停了。','慢慢来，日子还长。','喜欢一个人，就好好喜欢到底。','今天也要好好吃饭。'];
+const quotes=['和你在一起，平凡日子也闪闪发光。','往后的每个清晨，都有你。','喜欢你，是每天都会发生的事。','一屋两人，三餐四季，岁岁年年。','最好的未来，是我们一直在一起。','晚风温柔，因为回家有你。','想和你慢慢走过每一个春天。','今天也想和你分享所有小事。','喜欢的生活，是醒来就能见到你。','从初见到白头，始终是你。','幸福很简单，就是身边一直有你。','以后每一张合照，都有我们的故事。','世界很大，我只想和你回家。','有你的日子，连阳光都很偏心。','把每个普通日子，过成我们的纪念日。','三餐有味，四季有你。','不赶时间，只想陪你走很远。','愿每次回头，你都在我身边。','喜欢你这件事，永远不会过期。','故事的最后，我们依然相爱。'];
 let qi=0;const q=document.getElementById('q'),qs=document.getElementById('qs');
 q.onclick=()=>{q.classList.add('swap');setTimeout(()=>{qi=(qi+1)%quotes.length;qs.textContent=quotes[qi];q.classList.remove('swap')},250)};
-// 他的两首歌，长按音乐键向上弹菜单更换
 const songs=[
 {name:'潮汐',desc:'',file:'chaoxi.mp3'},
 {name:'The way I Still Love You',desc:'',file:'the-way.mp3'},
-{name:'女孩',desc:'',file:'girl.mp3'}];
-let on=false,si=0;
-const m=document.getElementById('m'),menu=document.getElementById('menu');
-const audio=new Audio();audio.loop=true;audio.preload='auto';
-songs.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=s.name;
-if(i===0)b.classList.add('sel');
-b.onclick=e=>{e.stopPropagation();si=i;
-menu.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
-menu.classList.remove('show');
-audio.src=songs[si].file;on=true;m.classList.add('on');audio.play()};
-menu.appendChild(b)});
-function toggle(){on=!on;m.classList.toggle('on',on);
-if(on){if(!audio.src)audio.src=songs[si].file;audio.play()}else{audio.pause()}}
-// 点按开关，长按 450ms 弹菜单
+{name:'女孩',desc:'韦礼安',file:'girl.mp3'}];
+let on=false,si=0,single=true;
+const m=document.getElementById('m'),menu=document.getElementById('menu'),list=document.getElementById('list');
+const nowEl=document.getElementById('now'),playBtn=document.getElementById('playBtn');
+document.getElementById('count').textContent='共 '+songs.length+' 首';
+const audio=new Audio();audio.preload='auto';
+const rows=songs.map((s,i)=>{const b=document.createElement('button');b.className='row';
+b.innerHTML='<span class="no">'+String(i+1).padStart(2,'0')+'</span><span class="nm">'+s.name+(s.desc?'<small>'+s.desc+'</small>':'')+'</span><span class="eq"><i></i><i></i><i></i></span>';
+b.onclick=e=>{e.stopPropagation();playSong(i)};
+list.appendChild(b);return b});
+function sync(){m.classList.toggle('on',on);document.body.classList.toggle('playing',on);
+nowEl.textContent=songs[si].name;playBtn.textContent=on?'⏸':'▶';
+rows.forEach((r,i)=>{r.classList.toggle('sel',i===si);r.classList.toggle('playing',on)});
+requestAnimationFrame(()=>document.body.style.setProperty('--pill',m.offsetWidth+'px'))}
+function playSong(i){si=(i+songs.length)%songs.length;audio.src=songs[si].file;on=true;audio.play();sync()}
+function toggle(){on=!on;if(on){if(!audio.src)audio.src=songs[si].file;audio.play()}else{audio.pause()}sync()}
+playBtn.onclick=e=>{e.stopPropagation();toggle()};
+document.getElementById('prev').onclick=e=>{e.stopPropagation();playSong(si-1)};
+document.getElementById('next').onclick=e=>{e.stopPropagation();playSong(si+1)};
+const modeBtn=document.getElementById('mode');
+modeBtn.onclick=e=>{e.stopPropagation();single=!single;modeBtn.textContent=single?'单曲循环':'列表循环'};
+audio.addEventListener('ended',()=>{if(single){audio.currentTime=0;audio.play()}else{playSong(si+1)}});
+const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+const fill=document.getElementById('fill'),cur=document.getElementById('cur'),dur=document.getElementById('dur');
+audio.addEventListener('timeupdate',()=>{if(audio.duration)fill.style.width=(audio.currentTime/audio.duration*100)+'%';cur.textContent=fmt(audio.currentTime)});
+audio.addEventListener('loadedmetadata',()=>{dur.textContent=fmt(audio.duration)});
+document.getElementById('bar').onclick=e=>{e.stopPropagation();if(!audio.duration)return;
+const r=e.currentTarget.getBoundingClientRect();audio.currentTime=(e.clientX-r.left)/r.width*audio.duration};
+// 点按开关，长按 450ms 弹菜单（和现在一样，不用重新学）
 let pressT,longFired=false;
 m.addEventListener('pointerdown',e=>{longFired=false;
 pressT=setTimeout(()=>{longFired=true;menu.classList.toggle('show');
@@ -69,5 +120,10 @@ const cancel=()=>clearTimeout(pressT);
 m.addEventListener('pointerup',()=>{cancel();if(!longFired){menu.classList.remove('show');toggle()}});
 m.addEventListener('pointerleave',cancel);m.addEventListener('pointercancel',cancel);
 m.addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&e.target!==m)menu.classList.remove('show')});
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!m.contains(e.target))menu.classList.remove('show')});
+// 首次打开给一句小提示，3 秒后自己消失
+const hint=document.getElementById('hint');
+setTimeout(()=>hint.classList.add('show'),600);
+setTimeout(()=>hint.classList.remove('show'),3600);
+sync();
 </script></body></html>
